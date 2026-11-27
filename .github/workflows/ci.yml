@@ -1,0 +1,54 @@
+# Intégration continue : à chaque push et pull request, GitHub vérifie que le
+# projet est formaté, sans avertissement clippy, que les tests passent sur les
+# 3 OS de bureau, et que les dépendances sont saines (licences, failles).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Un nouveau push annule la CI encore en cours sur la même branche.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Droits minimaux : la CI lit le code, elle n'écrit rien.
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  # Pas de compilation incrémentale en CI : plus rapide sans cache incrémental.
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  fmt:
+    name: Formatage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      # rustup lit rust-toolchain.toml et installe la bonne version seul.
+      - run: cargo fmt --all --check
+
+  check:
+    name: Clippy et tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+
+  deny:
+    name: Dépendances (cargo deny)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check

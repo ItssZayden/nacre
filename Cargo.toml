@@ -13,6 +13,7 @@ edition = "2024"
 rust-version = "1.100"
 license = "MIT"
 repository = "https://github.com/TODO/nacre"
+publish = false   # nos crates ne vont pas sur crates.io (pour l'instant)
 
 # Versions des dépendances, déclarées une seule fois pour tout le projet.
 [workspace.dependencies]

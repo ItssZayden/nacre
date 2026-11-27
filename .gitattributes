@@ -1,0 +1,15 @@
+# Fins de ligne LF dans le dépôt, quel que soit l'OS du contributeur.
+# Sans ce fichier, Windows (CRLF) et Linux/macOS (LF) verraient des fichiers
+# différents, et `cargo fmt --check` échouerait en CI.
+* text=auto eol=lf
+
+# Fichiers binaires : jamais de conversion.
+*.png binary
+*.jpg binary
+*.ico binary
+*.icns binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.pdf binary
+*.zst binary

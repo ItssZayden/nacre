@@ -1,0 +1,53 @@
+# Configuration de `cargo deny` : vérifie les dépendances à chaque CI.
+# Lancer en local : `cargo deny check`
+# Doc : https://embarkstudios.github.io/cargo-deny/
+
+[graph]
+all-features = true
+
+# Failles connues et crates abandonnées (base RustSec).
+[advisories]
+yanked = "deny"
+# Une crate abandonnée bloque la CI. Pour une exception, l'ajouter ici avec
+# un commentaire qui explique pourquoi (et un ADR si elle est importante).
+unmaintained = "all"
+ignore = []
+
+# Licences compatibles avec un projet MIT.
+[licenses]
+confidence-threshold = 0.93
+# La liste prévoit les dépendances des phases suivantes : pas d'avertissement
+# pour une licence autorisée qu'aucune dépendance n'utilise encore.
+unused-allowed-license = "allow"
+allow = [
+    "MIT",
+    "MIT-0",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "CC0-1.0",       # notify
+    "Unicode-3.0",   # tables Unicode (ICU, unicode-ident)
+    "Unlicense",     # whisper-rs (phase 3)
+    # MPL-2.0 : copyleft *par fichier*. Compatible comme dépendance non
+    # modifiée. Utilisé par spellbook et onenote_parser (voir docs/RISQUES.md).
+    "MPL-2.0",
+]
+
+# Nos propres crates ne sont pas publiées : pas de vérification de licence.
+[licenses.private]
+ignore = true
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true   # dépendances internes `path = "../..."`
+# Plus jamais bincode : abandonné (RUSTSEC-2025-0141), voir ADR-0003.
+deny = [{ crate = "bincode", reason = "unmaintained (RUSTSEC-2025-0141), see ADR-0003" }]
+
+# Seulement crates.io : pas de dépendance git ni de registre inconnu.
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
