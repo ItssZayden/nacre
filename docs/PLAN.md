@@ -14,7 +14,7 @@ Notation : **CA** = critères d'acceptation.
 |---|---|---|
 | 1.0.1 | Workspace Cargo vide, `rust-toolchain.toml`, `nacre-core` avec un test | `cargo test` vert ; `cargo fmt --check` vert |
 | 1.0.2 | `deny.toml` (licences MIT, Apache-2.0, BSD, ISC, Zlib, CC0, Unicode, MPL-2.0 ; avis RustSec bloquants) + CI GitHub Actions minimale 3 OS (fmt, clippy, test, deny) | CI verte sur Windows, macOS, Linux |
-| 1.0.3 | **Spike démarrage** : app Tauri 2 + Svelte 5 vide, mesure processus → `editor-ready` sur les 3 OS | rapport chiffré dans `docs/mesures/demarrage.md` ; décision go/no-go sur 300 ms |
+| 1.0.3 | **Spike démarrage** : app Tauri 2 + Svelte 5 vide, mesure processus → `editor-ready` sur les 3 OS | rapport chiffré dans `docs/mesures/demarrage.md` ; décision go/no-go sur 300 ms — ✅ **fait** (Windows) : objectif redéfini, PERFORMANCE.md §2 bis ; macOS/Linux à mesurer |
 | 1.0.4 | **Spike frappe** : CodeMirror 6 nu dans Tauri, note de 100 000 mots, mesure keydown → peinture | rapport chiffré ; < 8 ms ou plan d'action |
 | 1.0.5 | Générateur de coffre `cargo xtask gen-vault --notes N --seed S` | 10 000 notes en < 10 s ; sortie identique pour un même seed |
 | 1.0.6 | Squelette `nacre-app` + première commande IPC typée (`specta`) + types TS générés | une commande appelée depuis Svelte, test d'intégration Rust |
@@ -150,7 +150,7 @@ Chaque bloc sera détaillé en tâches d'une demi-journée **au début de la pha
 | 2.8 Vue graphe (6) | `sigma` WebGL, mise en page dans un Worker, filtres, local/global | 10 000 nœuds à 60 i/s (à mesurer tôt) |
 | 2.9 Vues base de données (10) | `*.view.toml`, tableau, kanban, liste, calendrier, édition du frontmatter | rendu virtualisé |
 | 2.10 Canvas (10) | JSON Canvas, cartes, groupes, flèches | 1 000 cartes à 60 i/s |
-| 2.11 Tâches (8) | `nacre-tasks`, vue globale, rappels, notifications, barre système | rappel reçu fenêtre fermée |
+| 2.11 Tâches (8) | `nacre-tasks`, vue globale, rappels, notifications, barre système | rappel reçu fenêtre fermée ; relance depuis la barre système < 100 ms (PERFORMANCE.md §2 bis) |
 | 2.12 Capture rapide (3) | raccourci global, fenêtre pré-créée | < 100 ms |
 | 2.13 Exports (8) | site statique, DOCX, TXT, PNG, portées multiples, parallèles | tests insta |
 | 2.14 Imports (12) | Obsidian, Notion (ZIP/CSV → notes + `.view.toml`), OneNote, Markdown/texte, aperçu, rapport | archives piégées refusées |

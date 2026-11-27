@@ -36,7 +36,7 @@ Choix : **Nacre**. Reste à faire par toi : recherche de marque (INPI, EUIPO) et
 
 | # | Risque | Gravité | Mesure |
 |---|---|---|---|
-| R1 | **Démarrage < 300 ms** : la création de la WebView (surtout WebView2 à froid et WebKitGTK) peut à elle seule prendre 150 à 400 ms | haute | spike de mesure en tâche 1.0.3, avant tout le reste |
+| R1 | **Démarrage < 300 ms** : la création de la WebView (surtout WebView2 à froid et WebKitGTK) peut à elle seule prendre 150 à 400 ms | ~~haute~~ **arrivé** | **Confirmé le 2026-11-27** (spike 1.0.3) : WebView2 prend ≈ 480 à 900 ms, aucun réglage ne le réduit. Objectif redéfini (PERFORMANCE.md §2 bis) : fenêtre < 300 ms, éditeur < 600 ms, relance quasi instantanée via la barre système. Reste à mesurer : macOS et Linux |
 | R2 | **Mémoire < 150 Mo** : WebView2 lance plusieurs processus (60 à 120 Mo à vide) | haute | définition précise de la mesure (PERFORMANCE.md §5) à valider ; mesure en 1.0.3 |
 | R3 | **Installateur < 20 Mo** : Tauri + Tantivy + Typst + polices + Mermaid (~160 Ko gzip) + pdf.js + spellbook + dictionnaires | moyenne | mesure à chaque ajout ; dictionnaires et polices supplémentaires téléchargeables |
 | R4 | **Rendu en direct + tableaux éditables** dans CodeMirror : beaucoup de travail, bugs subtils de curseur | haute | une extension par élément, tests vitest, tableaux en dernier |

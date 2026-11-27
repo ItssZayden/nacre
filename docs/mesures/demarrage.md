@@ -56,7 +56,14 @@ Le démarrage en deux temps a été vérifié par captures d'écran : à ~700 ms
 
 Ce changement améliore le temps **ressenti** : l'utilisateur voit tout de suite que l'app démarre. Il ne change pas le temps jusqu'à l'éditeur utilisable, qui reste fixé par WebView2. Il demande la fonction `unstable` de Tauri (`Window::add_child`).
 
-## Pistes (décision à prendre)
+## Décision (2026-11-27)
+
+**Option 1 retenue** : on garde Tauri et l'objectif est redéfini (voir PERFORMANCE.md §2 bis) :
+- fenêtre visible < 300 ms ;
+- éditeur utilisable au premier lancement < 600 ms ;
+- lancements suivants quasi instantanés grâce au processus résident de la barre système.
+
+## Pistes étudiées
 
 1. **Redéfinir l'objectif et garder Tauri** : fenêtre visible tout de suite, éditeur utilisable < 600 ms à froid, et démarrage « à chaud » quasi instantané grâce au processus résident de la barre système (prévu en phase 2 pour les rappels).
 2. **Essayer d'abord des réglages WebView2** (une demi-journée) : arguments du navigateur, dossier de données, création de la fenêtre avant la WebView. Gain espéré : 50 à 150 ms. Insuffisant seul pour 240 ms.

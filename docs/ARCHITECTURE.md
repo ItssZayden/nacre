@@ -160,17 +160,17 @@ Démarrage = le minimum pour afficher l'arbre et la dernière note ouverte.
 ## 6. Démarrage (cache présent)
 
 ```
-t=0     lancement processus
-        ├─ Rust : lire config, mmap du cache d'index (rkyv, zéro copie)
-        └─ WebView : charger bundle principal
-t≈?     UI : afficher arbre + dernière note (note_open)
-        ── éditeur utilisable ── objectif < 300 ms
-fond    vérifier le cache : comparer (taille, mtime) de chaque fichier
-        réindexer seulement les fichiers changés
-        ouvrir Tantivy, lancer le correcteur
+t=0       lancement processus, init Tauri (≈ 20 ms)
+t≈120ms   fenêtre native visible, fond du thème       ── objectif < 300 ms
+          ├─ fil principal : création WebView2 (≈ 480 à 900 ms)
+          └─ autre fil : lire config, mmap du cache (rkyv), lire la dernière note
+t≈560ms   page chargée, Svelte monté, note affichée   ── objectif < 600 ms
+fond      vérifier le cache : comparer (taille, mtime) de chaque fichier
+          réindexer seulement les fichiers changés
+          ouvrir Tantivy, lancer le correcteur
 ```
 
-Le temps de démarrage de la WebView elle-même est le plus gros inconnu. Il est mesuré dès la première tâche (voir [PLAN.md](PLAN.md), tâche 1.0.3, et [PERFORMANCE.md](PERFORMANCE.md)).
+Le spike 1.0.3 a montré que la création de WebView2 fixe le temps de démarrage. Voir [mesures/demarrage.md](mesures/demarrage.md) et [PERFORMANCE.md](PERFORMANCE.md) §2 bis. Les lancements suivants seront quasi instantanés : Nacre reste actif dans la barre système (phase 2), et rouvrir la fenêtre ne recrée pas WebView2.
 
 ## 7. Gestion des erreurs et logs
 

@@ -10,7 +10,7 @@
 
    | Mesure | Objectif du prompt | Objectif sur la machine de référence |
    |---|---|---|
-   | Démarrage | < 300 ms | < 240 ms |
+   | Démarrage | redéfini, voir §2 bis | (objectifs fixés directement sur cette machine) |
    | Ouverture d'une note | < 30 ms | < 24 ms |
    | Latence de frappe | < 8 ms | < 6,4 ms |
    | Recherche plein texte | < 30 ms | < 24 ms |
@@ -27,7 +27,7 @@
 
 | Mesure | Objectif | Outil de mesure | Phase |
 |---|---|---|---|
-| Démarrage à froid (cache présent) | < 300 ms | horodatage processus → événement `editor-ready` émis par le front ; 20 lancements, médiane et p95 | 1 |
+| Démarrage | **redéfini, voir §2 bis** | `scripts/mesure-demarrage.ps1` : lancement → repères `NACRE_MARK` / `NACRE_READY_MS` ; 20 lancements entrelacés, médiane et p95 | 1 |
 | Ouverture d'une note | < 30 ms | clic → premier rendu (`performance.mark`) | 1 |
 | Latence de frappe (note de 100 000 mots) | < 8 ms | `keydown` → peinture suivante, test Playwright/CDP sur la WebView | 1 |
 | Recherche plein texte | < 30 ms | `criterion` sur `nacre-search` + mesure IPC bout en bout | 1 |
@@ -41,18 +41,35 @@
 
 Les mêmes mesures tournent aussi sur un coffre de **50 000 notes** (objectif : rester « instantané », budgets × 2 tolérés au maximum, à confirmer).
 
+## 2 bis. Démarrage : objectif redéfini (décision du 2026-11-27)
+
+Le spike 1.0.3 a montré que la création de WebView2 coûte à elle seule ≈ 480 ms (machine dans son état normal) à ≈ 900 ms (machine lente), et qu'aucun réglage ne la réduit (voir [mesures/demarrage.md](mesures/demarrage.md)). L'objectif du prompt (« < 300 ms jusqu'à l'éditeur utilisable ») est donc **impossible avec Tauri**. Il est remplacé par trois objectifs :
+
+| Mesure | Objectif (machine de référence) | Mesuré le 2026-11-27 |
+|---|---|---|
+| **Fenêtre visible** (fenêtre native avec le fond du thème) | < 300 ms | 313 ms (après-midi « lent ») |
+| **Éditeur utilisable, premier lancement** | < 600 ms, machine dans son état normal | ≈ 560 ms (coquille vide, matin) |
+| **Lancements suivants** (Nacre déjà actif dans la barre système) | < 100 ms jusqu'à la fenêtre au premier plan | à mesurer en phase 2 (tâche 2.11) |
+
+Ces objectifs sont fixés **directement sur la machine de référence**, à partir des mesures : la réduction de 20 % ne s'applique pas à eux.
+
+Règle : le travail de Nacre lui-même (hors création de WebView2) ne doit pas dépasser **100 ms** sur le chemin du démarrage. C'est ce budget qu'on surveille en CI, car le temps de WebView2 varie trop d'une mesure à l'autre.
+
 ## 3. Budgets détaillés
 
-### Démarrage (cible 300 ms)
+### Démarrage (hors création de WebView2 : 100 ms)
 
-| Étape | Budget |
-|---|---|
-| Processus Rust + init Tauri | 40 ms |
-| `mmap` + validation d'en-tête du cache `rkyv` | 10 ms |
-| Création WebView + chargement du bundle | 150 ms (**inconnu principal**) |
-| Montage Svelte + CodeMirror + arbre | 50 ms |
-| `note_open` de la dernière note | 20 ms |
-| Marge | 30 ms |
+| Étape | Budget | Mesuré (spike) |
+|---|---|---|
+| Processus Rust + init Tauri | 40 ms | 13 à 36 ms |
+| Fenêtre native visible | 100 ms après le lancement de `main` | 114 ms (à réduire) |
+| `mmap` + validation d'en-tête du cache `rkyv` | 10 ms (en parallèle de WebView2) | — |
+| Création WebView2 | **non budgété** (≈ 480 à 900 ms, hors de notre contrôle) | |
+| Chargement du bundle + montage Svelte + CodeMirror + arbre | 50 ms | ≈ 50 ms (coquille vide) |
+| `note_open` de la dernière note | 20 ms | — |
+| Marge | 30 ms | |
+
+Tout ce qui ne dépend pas de la WebView (lire la config, ouvrir le cache, lire la dernière note) se fait **pendant** la création de WebView2, sur un autre fil. Ainsi, ce travail ne rallonge pas le démarrage.
 
 ### Frappe (cible 8 ms)
 
