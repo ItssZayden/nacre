@@ -1,0 +1,27 @@
+/* Variables de thème (la liste complète sera documentée pour theme.css). */
+:root {
+  --bg: #fafaf8;
+  --bg-side: #f2f1ee;
+  --border: #e2e0db;
+  --text: #24242a;
+  --text-muted: #8a8892;
+  font-family: system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1e1e22;
+    --bg-side: #18181b;
+    --border: #2c2c31;
+    --text: #e6e4ea;
+    --text-muted: #6f6d78;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}

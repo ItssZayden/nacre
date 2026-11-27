@@ -11,7 +11,12 @@ yanked = "deny"
 # Une crate abandonnée bloque la CI. Pour une exception, l'ajouter ici avec
 # un commentaire qui explique pourquoi (et un ADR si elle est importante).
 unmaintained = "all"
-ignore = []
+ignore = [
+    # proc-macro-error : arrive uniquement par la pile Linux de Tauri
+    # (gtk-rs 0.18 -> glib-macros). Macro de compilation, pas de code à
+    # l'exécution. À retirer quand Tauri passera à gtk4 / gtk-rs récent.
+    { id = "RUSTSEC-2024-0370", reason = "transitive via tauri's Linux GTK stack; compile-time only" },
+]
 
 # Licences compatibles avec un projet MIT.
 [licenses]

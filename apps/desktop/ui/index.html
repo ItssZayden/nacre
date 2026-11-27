@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nacre</title>
+    <!-- Fond peint avant le JS : évite un flash blanc au démarrage en thème sombre. -->
+    <style>
+      html { background: #1e1e22; color-scheme: light dark; }
+      @media (prefers-color-scheme: light) { html { background: #fafaf8; } }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

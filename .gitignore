@@ -7,3 +7,6 @@ dist/
 
 # Coffres de test générés par `cargo xtask gen-vault`
 /test-vaults/
+
+# Schémas générés par tauri-build à chaque compilation
+apps/desktop/src-tauri/gen/
