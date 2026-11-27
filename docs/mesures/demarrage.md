@@ -41,6 +41,21 @@ La deuxième moitié de cette série était plus lente (~850 ms) sans raison vis
 - Conclusion : **l'objectif « < 300 ms à froid jusqu'à l'éditeur utilisable » est impossible avec Tauri 2 + WebView2 sur cette machine.** C'est le risque R1 de `docs/RISQUES.md`, maintenant confirmé.
 - Le message `Failed to unregister class Chrome_WidgetWin_0` vient de WebView2 quand l'app quitte très vite (mode mesure). Il est sans effet.
 
+## Réglages testés (2026-11-27 après-midi)
+
+Mesures **entrelacées** (les variantes alternent à chaque tour) pour que le bruit touche toutes les variantes de la même façon. Attention : la machine était nettement plus lente l'après-midi (WebView2 ≈ 850 à 1 000 ms au lieu de ≈ 480 ms le matin), sans charge CPU visible (16 %). Seules les comparaisons *dans une même série* ont un sens.
+
+| Réglage | Résultat |
+|---|---|
+| Tauri lui-même avant la fenêtre | **13 à 36 ms**. Rien à gagner de ce côté. |
+| Options WebView2 (`WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS`) : `--disable-gpu`, réseau de fond / sync / extensions coupés, `--renderer-process-limit=1 --in-process-gpu` | 5 variantes, 12 tours : médianes de 1 261 à 1 348 ms. **Aucun effet mesurable**, les écarts restent dans le bruit. Non retenu. |
+| Fenêtre créée à la main dans `setup` au lieu de la config | Même temps que la création automatique. |
+| **Démarrage en deux temps** : fenêtre native vide (fond du thème) tout de suite, WebView ajoutée ensuite | **Retenu.** Fenêtre visible à 127 ms (repère interne) / **313 ms** (médiane externe, 15 tours). Avant : rien à l'écran avant ~1 070 ms. L'interface complète arrive au même moment (1 081 contre 1 066 ms). |
+
+Le démarrage en deux temps a été vérifié par captures d'écran : à ~700 ms, la fenêtre « Nacre » est affichée avec son fond sombre ; l'interface apparaît ensuite.
+
+Ce changement améliore le temps **ressenti** : l'utilisateur voit tout de suite que l'app démarre. Il ne change pas le temps jusqu'à l'éditeur utilisable, qui reste fixé par WebView2. Il demande la fonction `unstable` de Tauri (`Window::add_child`).
+
 ## Pistes (décision à prendre)
 
 1. **Redéfinir l'objectif et garder Tauri** : fenêtre visible tout de suite, éditeur utilisable < 600 ms à froid, et démarrage « à chaud » quasi instantané grâce au processus résident de la barre système (prévu en phase 2 pour les rappels).

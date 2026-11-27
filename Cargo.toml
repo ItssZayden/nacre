@@ -18,7 +18,9 @@ publish = false   # nos crates ne vont pas sur crates.io (pour l'instant)
 # Versions des dépendances, déclarées une seule fois pour tout le projet.
 [workspace.dependencies]
 thiserror = "2"
-tauri = "2.12"         # ≥ 2.11.1 : avis GHSA-7gmj corrigé (ADR-0001)
+# ≥ 2.11.1 : avis GHSA-7gmj corrigé (ADR-0001).
+# `unstable` : fenêtre et WebView créées séparément (démarrage en deux temps).
+tauri = { version = "2.12", features = ["unstable"] }
 tauri-build = "2"      # versionné à part de `tauri`
 
 # Règles de qualité appliquées à toutes les crates (`[lints] workspace = true`).
