@@ -1,0 +1,4 @@
+# Dans les tests, `unwrap()` et `expect()` sont acceptés : un test qui panique
+# est un test qui échoue, c'est le comportement voulu.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true

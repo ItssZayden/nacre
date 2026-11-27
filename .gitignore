@@ -1,0 +1,9 @@
+# Artefacts de compilation Rust
+/target/
+
+# Dépendances et builds du front (plus tard)
+node_modules/
+dist/
+
+# Coffres de test générés par `cargo xtask gen-vault`
+/test-vaults/

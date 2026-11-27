@@ -1,0 +1,37 @@
+# Workspace Cargo : un seul projet qui regroupe toutes les crates de Nacre.
+# Avantages : un seul `Cargo.lock` (mêmes versions partout), une seule
+# compilation partagée dans `target/`, et des réglages communs ci-dessous.
+
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+# Valeurs héritées par chaque crate avec `xxx.workspace = true`.
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+repository = "https://github.com/TODO/nacre"
+
+# Versions des dépendances, déclarées une seule fois pour tout le projet.
+[workspace.dependencies]
+thiserror = "2"
+
+# Règles de qualité appliquées à toutes les crates (`[lints] workspace = true`).
+[workspace.lints.rust]
+unsafe_code = "forbid"   # aucun `unsafe` (voir prompt §3)
+missing_docs = "warn"    # tout élément public doit être documenté
+
+[workspace.lints.clippy]
+unwrap_used = "deny"     # `unwrap()` interdit hors tests (voir clippy.toml)
+dbg_macro = "deny"
+todo = "warn"
+
+# Profil de production : plus lent à compiler, mais binaire rapide et petit
+# (voir docs/PERFORMANCE.md §4).
+[profile.release]
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true

@@ -1,0 +1,5 @@
+# Épingle la version exacte de Rust : tout le monde (toi, la CI, les
+# contributeurs) compile avec le même compilateur. rustup l'installe tout seul.
+[toolchain]
+channel = "1.100.0"
+components = ["rustfmt", "clippy"]
